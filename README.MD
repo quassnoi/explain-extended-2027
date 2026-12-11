@@ -2,7 +2,7 @@
 
 ### About
 
-This repository contains code for the blog post [Happy New Year: LinkedIn puzzle solvers in SQL](https://explainextended.com/2026/12/31/happy-new-year-linkedin-puzzle-solvers-in-sql/).
+This repository contains code for the blog post [Happy New Year: LinkedIn puzzle solvers in SQL](https://explainextended.com/2026/12/31/happy-new-year-18/).
 
 The SQL in the article was checked to run on PostgreSQL 19.0
 
