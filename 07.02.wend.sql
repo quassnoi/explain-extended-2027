@@ -1,16 +1,41 @@
+/* Copy-paste for easier field setup
+                '
+                ________
+                ________
+                ________
+                ________
+                ________
+                ________
+                ________
+                ________
+                '
+*/
 WITH    RECURSIVE
+        distribution (lengths) AS (VALUES (ARRAY[2, 3, 4, 15, 14, 5, 13, 12, 6, 11, 7, 10, 8, 9])),
         field (field, solution_lengths) AS
         (
         VALUES  (
                 '
-                _T_TT
-                EUOAI
-                GCGDR
-                AAEUE
-                BB_B_
+                _DEC_
+                DE_KD
+                AFORR
+                RG_WA
+                _HSA_
                 ',
-                ARRAY[7, 6, 5, 3]
+                ARRAY[3, 4, 5, 7]
                 )
+        ),
+        sorted_lengths (solution_lengths_sorted) AS
+        (
+        SELECT  ARRAY_AGG(len ORDER BY rn)
+        FROM    field
+        CROSS JOIN LATERAL
+                UNNEST(solution_lengths) len
+        CROSS JOIN
+                distribution
+        JOIN LATERAL
+                UNNEST(lengths) WITH ORDINALITY l (len, rn)
+        USING   (len)
         ),
         field_normalized (field) AS
         (
@@ -24,36 +49,36 @@ WITH    RECURSIVE
         CROSS JOIN LATERAL
                 REGEXP_REPLACE(row1, E'\\W*', '', 'g') AS row2
         ),
-        loop AS
+        main AS
         (
-        SELECT  solution.*, ARRAY_LENGTH(solution_lengths, 1) AS solution_count
+        SELECT  l.*, ARRAY_LENGTH(solution_lengths_sorted, 1) AS solution_count
         FROM    field_normalized fn
         CROSS JOIN LATERAL
-                (SELECT solution_lengths FROM field)
+                (SELECT solution_lengths_sorted FROM sorted_lengths)
         CROSS JOIN LATERAL
                 (
                 WITH    RECURSIVE
-                        solution AS
+                        loop AS
                         (
                         SELECT  fn.field, ARRAY[]::TEXT[] AS solutions
                         UNION ALL
                         SELECT  current_solution.field, solutions || current_solution.word
-                        FROM    solution
+                        FROM    loop
                         CROSS JOIN LATERAL
-                                (SELECT solution_lengths[COALESCE(ARRAY_LENGTH(solutions, 1), 0) + 1]) AS sl (solution_length)
+                                (SELECT solution_lengths_sorted[COALESCE(ARRAY_LENGTH(solutions, 1), 0) + 1]) AS sl (solution_length)
                         CROSS JOIN LATERAL
                                 (
                                 WITH    RECURSIVE
                                         partial AS
                                         (
-                                        SELECT  letter AS word, x, y, OVERLAY(solution.field PLACING '_' FROM position FOR 1) AS field
+                                        SELECT  letter AS word, x, y, OVERLAY(loop.field PLACING '_' FROM position FOR 1) AS field
                                         FROM    GENERATE_SERIES(0, width - 1) x
                                         CROSS JOIN
                                                 GENERATE_SERIES(0, height - 1) y
                                         CROSS JOIN LATERAL
                                                 (SELECT y * width + x + 1) AS p(position)
                                         CROSS JOIN
-                                                SUBSTRING(solution.field FROM position FOR 1) AS letter
+                                                SUBSTRING(loop.field FROM position FOR 1) AS letter
                                         WHERE   letter <> '_'
                                         UNION ALL
                                         SELECT  new_word, nx, ny, OVERLAY(partial.field PLACING '_' FROM position FOR 1) AS field
@@ -78,7 +103,6 @@ WITH    RECURSIVE
                                                 AND
                                                 CASE
                                                 WHEN LENGTH(new_word) < solution_length THEN
-                                                        STARTS_WITH(
                                                         (
                                                         SELECT  sowpods.word
                                                         FROM    sowpods
@@ -86,9 +110,7 @@ WITH    RECURSIVE
                                                         ORDER BY
                                                                 sowpods.word
                                                         LIMIT 1
-                                                        ),
-                                                        new_word
-                                                        )
+                                                        ) ^@ new_word
                                                 WHEN LENGTH(new_word) = solution_length THEN
                                                         EXISTS
                                                         (
@@ -104,9 +126,16 @@ WITH    RECURSIVE
                                 ) current_solution
                         )
                 SELECT  *
-                FROM    solution
-                ) solution
+                FROM    loop
+                ) l
+        ),
+        solution AS
+        (
+        SELECT  *
+        FROM    main
+        WHERE   ARRAY_LENGTH(solutions, 1) = solution_count
         )
-SELECT  solutions
-FROM    loop
-WHERE   ARRAY_LENGTH(solutions, 1) = solution_count
+SELECT  word
+FROM    solution
+CROSS JOIN LATERAL
+        UNNEST(solutions) word

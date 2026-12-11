@@ -18,12 +18,13 @@ WITH    RECURSIVE
                 -- 3xx: ▭
                 -- 4xx: ✙
                 ARRAY[
-                ARRAY[405, 000, 000, 000, 000, 205],
-                ARRAY[000, 000, 406, 000, 000, 000],
-                ARRAY[000, 000, 000, 406, 000, 000],
-                ARRAY[000, 000, 403, 000, 000, 000],
-                ARRAY[000, 000, 000, 403, 000, 000],
-                ARRAY[104, 000, 000, 000, 000, 404]
+                ARRAY[404, 000, 000, 000, 404, 000, 000],
+                ARRAY[000, 104, 000, 104, 000, 000, 000],
+                ARRAY[000, 000, 404, 000, 000, 000, 000],
+                ARRAY[000, 000, 000, 000, 000, 000, 000],
+                ARRAY[000, 000, 000, 000, 100, 000, 000],
+                ARRAY[000, 000, 000, 100, 000, 200, 000],
+                ARRAY[000, 000, 100, 000, 000, 000, 300]
                 ]
                 )
         ),
@@ -77,7 +78,7 @@ WITH    RECURSIVE
                                 0 AS ndx,
                                 0 AS ndy
                         UNION ALL
-                        SELECT  new_rectangles, number + 1,q3.w, q3.h,
+                        SELECT  new_rectangles, number + 1, q3.w, q3.h,
                                 cx, cy, dx, dy
                         FROM    loop
                         CROSS JOIN LATERAL

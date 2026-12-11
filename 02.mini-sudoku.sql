@@ -14,12 +14,12 @@ WITH    RECURSIVE
         (
         VALUES  (
                 ARRAY[
-                ARRAY[1, 2, 0, 0, 0, 0],
-                ARRAY[3, 4, 0, 0, 0, 1],
-                ARRAY[0, 0, 0, 0, 0, 2],
-                ARRAY[4, 0, 0, 0, 0, 0],
-                ARRAY[5, 0, 0, 0, 4, 3],
-                ARRAY[0, 0, 0, 0, 1, 5]
+                ARRAY[0, 0, 1, 0, 0, 0],
+                ARRAY[2, 3, 0, 0, 0, 0],
+                ARRAY[4, 5, 0, 0, 0, 0],
+                ARRAY[0, 0, 0, 0, 6, 4],
+                ARRAY[0, 0, 0, 0, 5, 3],
+                ARRAY[0, 0, 0, 6, 0, 0]
                 ]
                 )
         ),
@@ -89,6 +89,13 @@ WITH    RECURSIVE
         CROSS JOIN LATERAL
                 GENERATE_SERIES(1, CASE WHEN 0 = ANY(next.content) THEN 6 ELSE 1 END) next_test
         )
-SELECT  content
+SELECT  STRING_AGG(row, E'\n') AS solution
 FROM    loop
+CROSS JOIN LATERAL
+        GENERATE_SERIES(1, 6) AS y
+CROSS JOIN LATERAL
+        (
+        SELECT  STRING_AGG(content[y][x]::TEXT, '') row
+        FROM    GENERATE_SERIES(1, 6) AS x
+        ) rows
 WHERE   0 <> ALL(content)

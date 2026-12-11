@@ -20,12 +20,12 @@ WITH RECURSIVE
                 -- 1 ☀️
                 -- 2 🌙
                 ARRAY[
-                ARRAY[0_0_0, 0_0_0, 0_0_0, 0_0_0, 0_0_0, 0_0_0],
-                ARRAY[0_0_0, 0_1_0, 2_0_0, 0_0_0, 0_0_0, 0_0_0],
-                ARRAY[0_0_0, 0_0_0, 0_0_0, 0_0_0, 0_0_0, 0_0_2],
-                ARRAY[1_0_0, 0_0_0, 0_0_0, 0_0_0, 0_0_0, 0_0_1],
-                ARRAY[0_0_0, 0_0_0, 0_0_0, 0_0_1, 0_0_2, 0_0_2],
-                ARRAY[0_0_0, 0_0_0, 0_0_0, 0_0_1, 0_0_0, 0_0_0]
+                ARRAY[0_0_2, 0_0_0, 0_0_0, 0_0_0, 0_1_0, 0_2_0],
+                ARRAY[0_0_0, 0_0_2, 0_0_0, 0_0_0, 0_0_0, 1_0_0],
+                ARRAY[0_0_0, 0_0_0, 0_0_2, 0_0_0, 0_0_0, 2_0_0],
+                ARRAY[0_0_0, 0_0_0, 0_0_0, 0_0_2, 0_0_0, 0_0_0],
+                ARRAY[1_0_0, 0_0_0, 0_0_0, 0_0_0, 0_0_1, 0_0_0],
+                ARRAY[2_0_0, 0_1_0, 0_2_0, 0_0_0, 0_0_0, 0_0_1]
                 ]
                 )
         ),
@@ -151,7 +151,7 @@ CROSS JOIN LATERAL
         FROM    GENERATE_SERIES(1, field_height) AS y
         CROSS JOIN LATERAL
                 (
-                SELECT  STRING_AGG(CASE content[y][x] % 10 WHEN 1 THEN '☀️' WHEN 2 THEN '🌙' ELSE '*' END, '') row
+                SELECT  STRING_AGG(CASE content[y][x] % 10 WHEN 1 THEN '☀️' WHEN 2 THEN '🌙' ELSE ' ' END, '') row
                 FROM    GENERATE_SERIES(1, field_width) AS x
                 ) rows
         ) solutions
